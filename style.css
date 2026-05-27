@@ -1,0 +1,116 @@
+/* ================================================================
+   Cruz Azul - La Máquina | Estilos Globales
+   style.css  |  Clausura 2026
+   ================================================================ */
+
+/* --- Perspectiva 3D para el Memorama --- */
+.perspective {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* --- Patrón de césped para la pizarra táctica --- */
+.grass-pattern {
+  background-color: #1b4332;
+  background-image: linear-gradient(to right, #1b4332 50%, #2d6a4f 50%);
+  background-size: 80px 100%;
+}
+
+/* ================================================================
+   Tailwind Config personalizada (inyectada vía <script> en HTML)
+   Los colores y fuentes se definen allí; aquí los overrides extra.
+   ================================================================ */
+
+/* Suavizar las transiciones de secciones */
+.app-section {
+  animation: fadeInSection 0.3s ease forwards;
+}
+
+@keyframes fadeInSection {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Scrollbar personalizada */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+::-webkit-scrollbar-thumb {
+  background: #0033a0;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #0052cc;
+}
+
+/* Selección de texto */
+::selection {
+  background-color: #0066ff;
+  color: #ffffff;
+}
+
+/* ================================================================
+   MODAL: transición de apertura y cierre
+   ================================================================ */
+#playerModal {
+  transition: opacity 0.2s ease;
+}
+#playerModal.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+#playerModal:not(.hidden) {
+  opacity: 1;
+}
+
+/* ================================================================
+   PIZARRA TÁCTICA: card hover glow
+   ================================================================ */
+.tactical-player:hover .player-circle {
+  box-shadow: 0 0 14px rgba(0, 102, 255, 0.55);
+}
+
+/* ================================================================
+   MEMORAMA: flip card
+   ================================================================ */
+.memo-card-inner {
+  transition: transform 0.5s ease;
+}
+
+/* ================================================================
+   TOAST de notificaciones (Firebase feedback)
+   ================================================================ */
+#toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+#toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}

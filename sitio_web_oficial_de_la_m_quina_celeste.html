@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cruz Azul - El Portal de la Máquina</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        celeste: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0066ff',
+                            600: '#0052cc',
+                            700: '#0033a0', // Cruz Azul Royal Blue
+                            800: '#002580',
+                            900: '#0a1d4a',
+                        },
+                        rojoAzul: '#C8102E' // Crimson Accent
+                    },
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                        oswald: ['Oswald', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .perspective {
+            perspective: 1000px;
+        }
+        .preserve-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        /* Custom grass lines for tactical board */
+        .grass-pattern {
+            background-color: #1b4332;
+            background-image: linear-gradient(to right, #1b4332 50%, #2d6a4f 50%);
+            background-size: 80px 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen selection:bg-celeste-500 selection:text-white flex flex-col justify-between">
+
+    <!-- Header / Navbar -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-slate-950/90 backdrop-blur-md border-b border-celeste-700/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Logo area (Acts as Home trigger) -->
+            <a href="javascript:void(0)" onclick="navigateTo('inicio')" class="flex items-center space-x-3">
+                <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center p-1.5 shadow-lg shadow-celeste-500/20 border border-celeste-500">
+                    <!-- SVG Emblem -->
+                    <svg viewBox="0 0 100 100" class="w-full h-full text-celeste-700" fill="currentColor">
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="8"/>
+                        <rect x="25" y="25" width="50" height="50" fill="none" stroke="currentColor" stroke-width="8"/>
+                        <path d="M50 20 L50 80 M20 50 L80 50" stroke="#C8102E" stroke-width="8"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-oswald text-2xl font-bold tracking-wider text-white">CRUZ AZUL</span>
+                    <span class="block text-xs text-celeste-400 font-bold tracking-widest -mt-1">LA MÁQUINA</span>
+                </div>
+            </a>
+
+            <!-- Desktop Nav Menu (Tab Switcher) -->
+            <nav class="hidden lg:flex space-x-4 text-xs font-semibold uppercase tracking-wider">
+                <button onclick="navigateTo('inicio')" class="nav-link px-3 py-2 text-slate-300 hover:text-white transition-colors" data-target="inicio">Inicio</button>
+                <button onclick="navigateTo('historia')" class="nav-link px-3 py-2 text-slate-300 hover:text-white transition-colors" data-target="historia">Historia</button>
+                <button onclick="navigateTo('alineacion')" class="nav-link px-3 py-2 text-slate-300 hover:text-white transition-colors" data-target="alineacion">Alineación 2026</button>
+                <button onclick="navigateTo('tecnicos')" class="nav-link px-3 py-2 text-slate-300 hover:text-white transition-colors" data-target="tecnicos">DTs</button>
+                <button onclick="navigateTo('noticias')" class="nav-link px-3 py-2 text-slate-300 hover:text-white transition-colors" data-target="noticias">Polémicas</button>
+                <button onclick="navigateTo('juegos')" class="nav-link bg-celeste-700 hover:bg-celeste-600 text-white px-4 py-2 rounded-full transition-all flex items-center gap-1.5" data-target="juegos"><i class="fa-solid fa-gamepad"></i> Zona Gamer</button>
+            </nav>
+
+            <!-- Mobile Menu Toggle -->
+            <button id="mobileMenuBtn" class="lg:hidden text-2xl focus:outline-none text-slate-300 hover:text-white">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-slate-950 border-b border-celeste-700/50 px-4 py-4 space-y-3">
+            <button onclick="navigateTo('inicio')" class="block w-full text-left text-slate-300 hover:text-white py-2 border-b border-slate-800">Inicio</button>
+            <button onclick="navigateTo('historia')" class="block w-full text-left text-slate-300 hover:text-white py-2 border-b border-slate-800">Historia & Leyendas</button>
+            <button onclick="navigateTo('alineacion')" class="block w-full text-left text-slate-300 hover:text-white py-2 border-b border-slate-800">Alineación & Plantilla</button>
+            <button onclick="navigateTo('tecnicos')" class="block w-full text-left text-slate-300 hover:text-white py-2 border-b border-slate-800">DTs & Drama</button>
+            <button onclick="navigateTo('noticias')" class="block w-full text-left text-slate-300 hover:text-white py-2 border-b border-slate-800">Noticias & Polémicas</button>
+            <button onclick="navigateTo('juegos')" class="block w-full bg-celeste-700 text-center text-white py-2.5 rounded-lg font-bold"><i class="fa-solid fa-gamepad mr-2"></i>Zona Gamer</button>
+        </div>
+    </header>
+
+    <!-- CONTENT WRAPPER -->
+    <main class="flex-grow pt-24 pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+            <!-- SECTION: INICIO (HOME) -->
+            <section id="section-inicio" class="app-section relative py-12 md:py-20 text-center">
+                <div class="absolute inset-0 opacity-10 bg-[url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&q=80')] bg-cover bg-center rounded-3xl"></div>
+                <div class="absolute -top-40 -right-40 w-96 h-96 bg-celeste-700/20 rounded-full blur-3xl"></div>
+                <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-rojoAzul/10 rounded-full blur-3xl"></div>
+
+                <div class="relative z-10">
+                    <span class="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-full text-xs font-bold bg-celeste-500/10 text-celeste-400 border border-celeste-500/30 mb-6 uppercase tracking-widest">
+                        <i class="fa-solid fa-star text-amber-400 animate-pulse"></i> El Orgullo De Jasso
+                    </span>
+                    <h1 class="font-oswald text-4xl sm:text-6xl md:text-8xl font-extrabold tracking-tight uppercase leading-none">
+                        <span class="block text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-200 to-celeste-400">Cruz Azul</span>
+                        <span class="block text-celeste-500 drop-shadow-[0_2px_10px_rgba(0,102,255,0.3)] mt-2">La Máquina 2026</span>
+                    </h1>
+                    <p class="mt-6 text-base sm:text-lg md:text-xl text-slate-300 max-w-3xl mx-auto font-light leading-relaxed">
+                        Bienvenido al portal definitivo de la afición cementera. Explora nuestra historia dorada, analiza la pizarra táctica de Joel Huiqui, repasa el drama en el banquillo o desafía tu conocimiento en la Zona Gamer interactiva.
+                    </p>
+
+                    <!-- Portal Grid Navigation -->
+                    <div class="mt-12 grid grid-cols-2 md:grid-cols-5 gap-4">
+                        <button onclick="navigateTo('historia')" class="p-5 bg-slate-950 hover:bg-celeste-950/60 border border-slate-800 hover:border-celeste-500/40 rounded-2xl transition-all flex flex-col items-center justify-center text-center group">
+                            <i class="fa-solid fa-landmark text-3xl text-celeste-400 group-hover:scale-110 transition-transform mb-3"></i>
+                            <span class="font-oswald font-bold text-sm uppercase tracking-wider text-white">Historia</span>
+                        </button>
+                        <button onclick="navigateTo('alineacion')" class="p-5 bg-slate-950 hover:bg-celeste-950/60 border border-slate-800 hover:border-celeste-500/40 rounded-2xl transition-all flex flex-col items-center justify-center text-center group">
+                            <i class="fa-solid fa-people-group text-3xl text-celeste-400 group-hover:scale-110 transition-transform mb-3"></i>
+                            <span class="font-oswald font-bold text-sm uppercase tracking-wider text-white">Alineación</span>
+                        </button>
+                        <button onclick="navigateTo('tecnicos')" class="p-5 bg-slate-950 hover:bg-celeste-950/60 border border-slate-800 hover:border-celeste-500/40 rounded-2xl transition-all flex flex-col items-center justify-center text-center group">
+                            <i class="fa-solid fa-clipboard-user text-3xl text-celeste-400 group-hover:scale-110 transition-transform mb-3"></i>
+                            <span class="font-oswald font-bold text-sm uppercase tracking-wider text-white">DTs & Caos</span>
+                        </button>
+                        <button onclick="navigateTo('noticias')" class="p-5 bg-slate-950 hover:bg-celeste-950/60 border border-slate-800 hover:border-celeste-500/40 rounded-2xl transition-all flex flex-col items-center justify-center text-center group">
+                            <i class="fa-solid fa-newspaper text-3xl text-celeste-400 group-hover:scale-110 transition-transform mb-3"></i>
+                            <span class="font-oswald font-bold text-sm uppercase tracking-wider text-white">Polémicas</span>
+                        </button>
+                        <button onclick="navigateTo('juegos')" class="col-span-2 md:col-span-1 p-5 bg-gradient-to-br from-celeste-800 to-celeste-600 hover:from-celeste-700 hover:to-celeste-500 rounded-2xl transition-all flex flex-col items-center justify-center text-center group shadow-lg shadow-celeste-700/20">
+                            <i class="fa-solid fa-gamepad text-3xl text-white group-hover:scale-110 transition-transform mb-3"></i>
+                            <span class="font-oswald font-bold text-sm uppercase tracking-wider text-white">Zona Gamer</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: HISTORIA & LEYENDAS -->
+            <section id="section-historia" class="app-section hidden py-6">
+                <div class="text-center mb-10">
+                    <h2 class="font-oswald text-4xl font-bold uppercase tracking-wider text-white">Historia & Identidad</h2>
+                    <div class="w-24 h-1 bg-gradient-to-r from-celeste-500 to-rojoAzul mx-auto mt-3 rounded"></div>
+                    <p class="text-slate-400 mt-2 text-sm">Desde la cooperativa de Jasso en 1927 hasta las gestas del siglo XXI.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch mb-12">
+                    <div class="lg:col-span-7 bg-slate-950 p-6 rounded-2xl border border-slate-800/80 flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <h3 class="text-xl font-bold text-celeste-400 flex items-center gap-2">
+                                <i class="fa-solid fa-industry"></i> Orígenes Industriales y Gloria Deportiva
+                            </h3>
+                            <p class="text-slate-300 text-sm leading-relaxed">
+                                El club fue fundado formalmente el **22 de mayo de 1927** por iniciativa de los trabajadores de la Compañía Cemento Cruz Azul en **Jasso, Hidalgo** (hoy Ciudad Cooperativa Cruz Azul). Los principales líderes promotores fueron Don Guillermo Álvarez Macías y Carlos Garcés.
+                            </p>
+                            <p class="text-slate-300 text-sm leading-relaxed">
+                                Tras décadas de dominio amateur y el meteórico ascenso a la Primera División en 1964 bajo el mando de Jorge Marik, el equipo mudó su localía al Estadio Azteca en 1971. Esto desató la "Época de Oro de los 70s", donde se consagraron campeonatos a raudales y la velocidad arrolladora de su juego les valió el eterno apodo de **"La Máquina"**.
+                            </p>
+                        </div>
+                        
+                        <!-- Quick Stats Grid -->
+                        <div class="grid grid-cols-4 gap-3 pt-6 mt-6 border-t border-slate-900">
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-center">
+                                <span class="block text-2xl font-oswald font-bold text-white">9</span>
+                                <span class="text-[9px] text-slate-400 uppercase tracking-wider">Ligas MX</span>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-center">
+                                <span class="block text-2xl font-oswald font-bold text-white">6</span>
+                                <span class="text-[9px] text-slate-400 uppercase tracking-wider">CONCACAF</span>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-center">
+                                <span class="block text-2xl font-oswald font-bold text-white">4</span>
+                                <span class="text-[9px] text-slate-400 uppercase tracking-wider">Copas MX</span>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 text-center">
+                                <span class="block text-2xl font-oswald font-bold text-white">1927</span>
+                                <span class="text-[9px] text-slate-400 uppercase tracking-wider">Fundación</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5">
+                        <div class="bg-gradient-to-br from-celeste-950 to-slate-950 p-6 rounded-2xl border border-celeste-500/20 h-full relative overflow-hidden flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-oswald text-lg font-bold text-white uppercase tracking-wider mb-4 flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-info text-celeste-500"></i> Ficha de Identidad
+                                </h4>
+                                <ul class="space-y-3 text-xs">
+                                    <li class="flex justify-between py-1.5 border-b border-slate-800/60">
+                                        <span class="text-slate-400">Nombre Oficial:</span>
+                                        <span class="font-semibold text-slate-200">Club Deportivo Cruz Azul</span>
+                                    </li>
+                                    <li class="flex justify-between py-1.5 border-b border-slate-800/60">
+                                        <span class="text-slate-400">Apodos:</span>
+                                        <span class="font-semibold text-celeste-400">La Máquina, Cementeros, Celestes</span>
+                                    </li>
+                                    <li class="flex justify-between py-1.5 border-b border-slate-800/60">
+                                        <span class="text-slate-400">Sede de Local:</span>
+                                        <span class="font-semibold text-slate-200">Estadio Ciudad de los Deportes, CDMX</span>
+                                    </li>
+                                    <li class="flex justify-between py-1.5 border-b border-slate-800/60">
+                                        <span class="text-slate-400">Clásico Histórico:</span>
+                                        <span class="font-semibold text-slate-200">Clásico Joven (vs Club América)</span>
+                                    </li>
+                                    <li class="flex justify-between py-1.5">
+                                        <span class="text-slate-400">Mascotas Oficiales:</span>
+                                        <span class="font-semibold text-slate-200">Costalito / El Conejo</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-slate-900 text-xs text-slate-500 italic">
+                                "Surgido del sudor de la clase obrera e inmortalizado por su juego vertical."
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Historic Legends Section -->
+                <div>
+                    <h3 class="font-oswald text-2xl font-bold uppercase tracking-wider text-center text-white mb-6">Muro De Leyendas Eternas</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Legend 1 -->
+                        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 hover:border-celeste-500/30 transition-all">
+                            <span class="text-[9px] bg-celeste-900/60 text-celeste-300 font-bold px-2 py-0.5 rounded uppercase tracking-wider">Portero</span>
+                            <h4 class="font-oswald text-xl font-bold text-white mt-2">Miguel "Gato" Marín</h4>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                "El Superman". El máximo guardián de nuestra historia. Ganó 5 ligas en los 70s con reflejos sobrenaturales y su icónica sudadera a rayas celestes y blancas.
+                            </p>
+                        </div>
+                        <!-- Legend 2 -->
+                        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 hover:border-celeste-500/30 transition-all">
+                            <span class="text-[9px] bg-rojoAzul/20 text-rojoAzul font-bold px-2 py-0.5 rounded uppercase tracking-wider">Delantero</span>
+                            <h4 class="font-oswald text-xl font-bold text-white mt-2">Carlos Hermosillo</h4>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                El "Gigante de Cerro Azul" y máximo goleador histórico (198 goles). Héroe absoluto del título de 1997 al marcar de penal con el rostro bañado en sangre.
+                            </p>
+                        </div>
+                        <!-- Legend 3 -->
+                        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 hover:border-celeste-500/30 transition-all">
+                            <span class="text-[9px] bg-amber-500/10 text-amber-400 font-bold px-2 py-0.5 rounded uppercase tracking-wider">Mediocampista</span>
+                            <h4 class="font-oswald text-xl font-bold text-white mt-2">Christian Giménez</h4>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                El querido "Chaco". Portento de garra, amor incondicional a los colores y especialista en tiros de castigo memorables en la etapa moderna del club.
+                            </p>
+                        </div>
+                        <!-- Legend 4 -->
+                        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 hover:border-celeste-500/30 transition-all">
+                            <span class="text-[9px] bg-emerald-500/10 text-emerald-400 font-bold px-2 py-0.5 rounded uppercase tracking-wider">Director Técnico</span>
+                            <h4 class="font-oswald text-xl font-bold text-white mt-2">Ignacio Trelles</h4>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                Mente brillante del balompié mexicano. Creador de la dinastía bicampeona de finales de los setenta (1978-79 y 1979-80) con un rigor táctico sin igual.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: ALINEACIÓN & PLANTILLA (INTERACTIVE TACTICAL BOARD) -->
+            <section id="section-alineacion" class="app-section hidden py-6">
+                <div class="text-center mb-6">
+                    <h2 class="font-oswald text-4xl font-bold uppercase tracking-wider text-white">Esquema Táctico & Plantilla 2026</h2>
+                    <div class="w-24 h-1 bg-gradient-to-r from-celeste-500 to-rojoAzul mx-auto mt-3 rounded"></div>
+                    <p class="text-slate-400 mt-2 text-xs sm:text-sm">Explora el dibujo táctico 4-2-3-1 de Joel Huiqui. Haz clic en cualquier jugador para ver su ficha técnica.</p>
+                </div>
+
+                <!-- TACTICAL PITCH AREA -->
+                <div class="mb-10">
+                    <div class="max-w-3xl mx-auto bg-emerald-950 border-4 border-slate-700 rounded-3xl p-4 relative shadow-2xl overflow-hidden">
+                        <!-- Pitch Inner Lines Overlay -->
+                        <div class="absolute inset-0 border border-emerald-400/20 m-2 rounded-2xl pointer-events-none"></div>
+                        <div class="absolute top-1/2 left-0 right-0 h-0.5 bg-emerald-400/20 pointer-events-none"></div>
+                        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 border border-emerald-400/20 rounded-full pointer-events-none"></div>
+                        <!-- Goal Boxes -->
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-16 border-b border-x border-emerald-400/20 pointer-events-none"></div>
+                        <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-48 h-16 border-t border-x border-emerald-400/20 pointer-events-none"></div>
+
+                        <!-- Cancha Verde con Franjas de Césped -->
+                        <div class="absolute inset-0 grass-pattern opacity-10 pointer-events-none"></div>
+
+                        <div class="relative z-10 py-8 min-h-[560px] flex flex-col justify-between">
+                            <!-- Delantero (1) -->
+                            <div class="flex justify-center">
+                                <button onclick="openPlayerModal('Christian Ebere')" class="flex flex-col items-center group focus:outline-none">
+                                    <div class="w-12 h-12 rounded-full bg-rojoAzul border-2 border-white flex items-center justify-center font-bold text-white shadow-lg group-hover:scale-110 transition-transform relative">
+                                        11
+                                        <span class="absolute -top-1 -right-1 text-[8px] bg-amber-400 text-slate-950 font-black px-1 rounded-full">TIT</span>
+                                    </div>
+                                    <span class="text-xs bg-slate-950/90 text-white px-2 py-0.5 rounded font-bold mt-1 tracking-tight border border-slate-800">Ebere</span>
+                                    <span class="text-[9px] text-red-300 font-bold uppercase">DEL</span>
+                                </button>
+                            </div>
+
+                            <!-- Volantes Ofensivos (3) -->
+                            <div class="flex justify-around px-2">
+                                <button onclick="openPlayerModal('Carlos Rodolfo Rotondi')" class="flex flex-col items-center group focus:outline-none">
+                                    <div class="w-12 h-12 rounded-full bg-celeste-600 border-2 border-white flex items-center justify-center font-bold text-white shadow-lg group-hover:scale-110 transition-transform relative">
+                                        29
+                                    </div>
+                                    <span class="text-xs bg-slate-950/90 text-white px-2 py-0.5 rounded font-bold mt-1 tracking-tight border border-slate-800">Rotondi</span>
+                                    <span class="text-[9px] text-celeste-300 font-bold uppercase">EXT I</span>
+                                </button>
+                                <button onclick="openPlayerModal('José Paradela')" class="flex flex-col items-center group focus:outline-none">
+                                    <div class="w-12 h-12 rounded-full bg-celeste-600 border-2 border-white flex items-center justify-center font-bold text-white shadow-lg group-hover:scale-110 transition-transform relative">
+                                        20
+                                    </div>
+                                    <span class="text-xs bg-slate-950/90 text-white px-2 py-0.5 rounded font-bold mt-1 tracking-tight border border-slate-800">Paradela</span>
+                                    <span class="text-[9px] text-amber-300 font-bold uppercase">MCO</span>
+                                </button>
+                                <button onclick="openPlayerModal('Agustín Palavecino')" class="flex flex-col items-center group focus:outline-none">
+                                    <div class="w-12 h-12 rounded-full bg-celeste-600 border-2 border-white flex items-center justify-center font-bold text-white shadow-lg group-hover:scale-110 transition-transform relative">
+                                        8
+                                    </div>
+                                    <span class="text-xs bg-slate-950/90 text-white px-2 py-0.5 rounded font-bold mt-1 tracking-tight border border-slate-800">Palavecino</span>
+                                    <span class="text-[9px] text-celeste-300 font-bold uppercase">EXT D</span>
+                                </button>
+                            </div>
+
+                            <!-- Mediocentros de Contención (2) -->
+                            <div class="flex justify-center gap-24">
+                                <button onclick="openPlayerModal('Amaury García')" class="flex flex-col items-center group focus:outline-none">
+                                    <div class="w-12 h-12 rounded-full bg-amber-600 border-2 border-white flex items-center justify-center font-bold text-white shadow-lg group-hover:scale-110 transition-transform relative">
+                                        17
+                                    </div>
+                                    <span class="text-xs bg-slate-950/90 text-white px-2 py-0.5 rounded font-bold mt-1 tracking-tight border border-slate-800">A. García</span>
+                                    <span class="text-[9px] text-amber-300 font-bold uppercase">MCD</span>
+                                </button>
+                                <button onclick="openPlayerModal('Carlos Rodríguez')" class="flex flex-col items-center group focus:outline-none">
+                                    <div class="w-12 h-12 rounded-full bg-amber-600 border-2 border-white flex items-center justify-center font-bold text-white shadow-lg group-hover:scale-110 transition-transform relative">
+                                        19
+                                    </div>
+                                    <span class="text-xs bg-slate-950/90 text-white px-2 py-0.5 rounded font-bold mt-1 tracking-tight border border-slate-800">Charly R.</span>
+                                    <span class="text-[9px] text-amber-300 font-bold uppercase">MCD</span>
+                                </button>
+                            </div>
+
+                            <!-- Defensores (4) -->
+                            <div class="flex justify-between px-2">
+                                <button onclick="openPlayerModal('Omar Campos')" class="flex flex-col items-center group focus:outline-none">
+                                    <div class="w-12 h-12 rounded-full bg-slate-600 border-2 border-white flex items-center justify-center font-bold text-white shadow-lg group-hover:scale-110 transition-transform relative">
+                                        3
+                                    </div>
+                                    <span class="text-xs bg-slate-950/90 text-white px-2 py-0.5 rounded font-bold mt-1 tracking-tight border border-slate-800">Campos</span>
+                                    <span class="text-[9px] text-slate-300 font-bold uppercase">LI</span>
+                                </button>
+                                <div class="flex gap-12">
+                                    <button onclick="openPlayerModal('Gonzalo Piovi')" class="flex flex-col items-center group focus:outline-none">
+                                        <div class="w-12 h-12 rounded-full bg-slate-600 border-2 border-white flex items-center justify-center font-bold text-white shadow-lg group-hover:scale-110 transition-transform relative">
+                                            33
+                                        </div>
+                                        <span class="text-xs bg-slate-950/90 text-white px-2 py-0.5 rounded font-bold mt-1 tracking-tight border border-slate-800">Piovi</span>
+                                        <span class="text-[9px] text-slate-300 font-bold uppercase">DFC</span>
+                                    </button>
+                                    <button onclick="openPlayerModal('Willer Ditta')" class="flex flex-col items-center group focus:outline-none">
+                                        <div class="w-12 h-12 rounded-full bg-slate-600 border-2 border-white flex items-center justify-center font-bold text-white shadow-lg group-hover:scale-110 transition-transform relative">
+                                            4
+                                        </div>
+                                        <span class="text-xs bg-slate-950/90 text-white px-2 py-0.5 rounded font-bold mt-1 tracking-tight border border-slate-800">Ditta</span>
+                                        <span class="text-[9px] text-slate-300 font-bold uppercase">DFC</span>
+                                    </button>
+                                </div>
+                                <button onclick="openPlayerModal('Jorge Rodarte')" class="flex flex-col items-center group focus:outline-none">
+                                    <div class="w-12 h-12 rounded-full bg-slate-600 border-2 border-white flex items-center justify-center font-bold text-white shadow-lg group-hover:scale-110 transition-transform relative">
+                                        22
+                                    </div>
+                                    <span class="text-xs bg-slate-950/90 text-white px-2 py-0.5 rounded font-bold mt-1 tracking-tight border border-slate-800">Rodarte</span>
+                                    <span class="text-[9px] text-slate-300 font-bold uppercase">LD</span>
+                                </button>
+                            </div>
+
+                            <!-- Guardameta (1) -->
+                            <div class="flex justify-center">
+                                <button onclick="openPlayerModal('Kevin Mier')" class="flex flex-col items-center group focus:outline-none">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-600 border-2 border-white flex items-center justify-center font-bold text-white shadow-lg group-hover:scale-110 transition-transform relative">
+                                        23
+                                    </div>
+                                    <span class="text-xs bg-slate-950/90 text-white px-2 py-0.5 rounded font-bold mt-1 tracking-tight border border-slate-800">Mier</span>
+                                    <span class="text-[9px] text-emerald-300 font-bold uppercase">POR</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BENCH (SUPLENTES) -->
+                <div>
+                    <h3 class="font-oswald text-2xl font-bold uppercase tracking-wider text-center text-white mb-6 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-chair text-celeste-500"></i> Banco De Suplentes
+                    </h3>
+                    
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                        <button onclick="openPlayerModal('Andrés Gudiño')" class="p-4 bg-slate-950 hover:bg-slate-900 border border-slate-800/80 rounded-xl text-center group transition-all">
+                            <i class="fa-solid fa-hand-back-fist text-emerald-500 mb-1 block text-lg"></i>
+                            <span class="block text-xs font-bold text-slate-200">Andrés Gudiño</span>
+                            <span class="text-[9px] text-emerald-400 font-bold uppercase">POR</span>
+                        </button>
+                        <button onclick="openPlayerModal('Jesús Orozco Chiquete')" class="p-4 bg-slate-950 hover:bg-slate-900 border border-slate-800/80 rounded-xl text-center group transition-all">
+                            <i class="fa-solid fa-shield-halved text-slate-400 mb-1 block text-lg"></i>
+                            <span class="block text-xs font-bold text-slate-200">J. Orozco Chiquete</span>
+                            <span class="text-[9px] text-slate-400 font-bold uppercase">DFC / LI</span>
+                        </button>
+                        <button onclick="openPlayerModal('Jeremy Márquez')" class="p-4 bg-slate-950 hover:bg-slate-900 border border-slate-800/80 rounded-xl text-center group transition-all">
+                            <i class="fa-solid fa-circle-nodes text-amber-500 mb-1 block text-lg"></i>
+                            <span class="block text-xs font-bold text-slate-200">Jeremy Márquez</span>
+                            <span class="text-[9px] text-amber-400 font-bold uppercase">MCD / MC</span>
+                        </button>
+                        <button onclick="openPlayerModal('Andrés Montaño')" class="p-4 bg-slate-950 hover:bg-slate-900 border border-slate-800/80 rounded-xl text-center group transition-all">
+                            <i class="fa-solid fa-circle-nodes text-amber-500 mb-1 block text-lg"></i>
+                            <span class="block text-xs font-bold text-slate-200">Andrés Montaño</span>
+                            <span class="text-[9px] text-amber-400 font-bold uppercase">MC</span>
+                        </button>
+                        <button onclick="openPlayerModal('Luka Romero')" class="p-4 bg-slate-950 hover:bg-slate-900 border border-slate-800/80 rounded-xl text-center group transition-all">
+                            <i class="fa-solid fa-bullseye text-rojoAzul mb-1 block text-lg"></i>
+                            <span class="block text-xs font-bold text-slate-200">Luka Romero</span>
+                            <span class="text-[9px] text-rojoAzul font-bold uppercase">EXT D</span>
+                        </button>
+                        <button onclick="openPlayerModal('Nicolás Ibáñez')" class="p-4 bg-slate-950 hover:bg-slate-900 border border-slate-800/80 rounded-xl text-center group transition-all">
+                            <i class="fa-solid fa-bullseye text-rojoAzul mb-1 block text-lg"></i>
+                            <span class="block text-xs font-bold text-slate-200">Nicolás Ibáñez</span>
+                            <span class="text-[9px] text-rojoAzul font-bold uppercase">DEL</span>
+                        </button>
+                        <button onclick="openPlayerModal('Gabriel Fernández')" class="p-4 bg-slate-950 hover:bg-slate-900 border border-slate-800/80 rounded-xl text-center group transition-all">
+                            <i class="fa-solid fa-bullseye text-rojoAzul mb-1 block text-lg"></i>
+                            <span class="block text-xs font-bold text-slate-200">Gabriel Fernández</span>
+                            <span class="text-[9px] text-rojoAzul font-bold uppercase">DEL</span>
+                        </button>
+                        <button onclick="openPlayerModal('Mateo Levy')" class="p-4 bg-slate-950 hover:bg-slate-900 border border-slate-800/80 rounded-xl text-center group transition-all">
+                            <i class="fa-solid fa-bullseye text-rojoAzul mb-1 block text-lg"></i>
+                            <span class="block text-xs font-bold text-slate-200">Mateo Levy</span>
+                            <span class="text-[9px] text-rojoAzul font-bold uppercase">DEL</span>
+                        </button>
+                        <button onclick="openPlayerModal('Amaury Morales')" class="p-4 bg-slate-950 hover:bg-slate-900 border border-slate-800/80 rounded-xl text-center group transition-all">
+                            <i class="fa-solid fa-bullseye text-rojoAzul mb-1 block text-lg"></i>
+                            <span class="block text-xs font-bold text-slate-200">Amaury Morales</span>
+                            <span class="text-[9px] text-rojoAzul font-bold uppercase">EXT I</span>
+                        </button>
+                        <button onclick="openPlayerModal('Emmanuel Ochoa')" class="p-4 bg-slate-950 hover:bg-slate-900 border border-slate-800/80 rounded-xl text-center group transition-all">
+                            <i class="fa-solid fa-hand-back-fist text-emerald-500 mb-1 block text-lg"></i>
+                            <span class="block text-xs font-bold text-slate-200">Emmanuel Ochoa</span>
+                            <span class="text-[9px] text-emerald-400 font-bold uppercase">POR</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: DIRECTORES TÉCNICOS -->
+            <section id="section-tecnicos" class="app-section hidden py-6">
+                <div class="text-center mb-10">
+                    <h2 class="font-oswald text-4xl font-bold uppercase tracking-wider text-white">Cronología de Directores Técnicos</h2>
+                    <div class="w-24 h-1 bg-gradient-to-r from-celeste-500 to-rojoAzul mx-auto mt-3 rounded"></div>
+                    <p class="text-slate-400 mt-2 text-sm">Las mentes maestras y el torbellino de emociones tácticas en el banquillo celeste.</p>
+                </div>
+
+                <!-- Historical Masterminds -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                    <div class="bg-slate-950 p-5 rounded-xl border border-slate-800">
+                        <h4 class="text-lg font-bold text-celeste-400 mb-1">Luis Fernando Tena</h4>
+                        <p class="text-xs text-slate-400 mb-3">El hombre templado que comandó al equipo a romper la maldición ganando la corona en Invierno 1997.</p>
+                        <span class="text-[10px] bg-celeste-900/30 text-celeste-300 px-2 py-0.5 rounded font-mono font-bold">1997 / 2014-2015</span>
+                    </div>
+                    <div class="bg-slate-950 p-5 rounded-xl border border-slate-800">
+                        <h4 class="text-lg font-bold text-celeste-400 mb-1">Enrique Meza</h4>
+                        <p class="text-xs text-slate-400 mb-3">El querido maestro y sabio filósofo de la posesión táctica. Marcó de forma imborrable el estilo celeste.</p>
+                        <span class="text-[10px] bg-celeste-900/30 text-celeste-300 px-2 py-0.5 rounded font-mono font-bold">Múltiples Épocas</span>
+                    </div>
+                    <div class="bg-slate-950 p-5 rounded-xl border border-slate-800">
+                        <h4 class="text-lg font-bold text-celeste-400 mb-1">Juan Reynoso</h4>
+                        <p class="text-xs text-slate-400 mb-3">Estableció un bloque indestructible que rompió los dolorosos 23 años de sequía de liga en mayo del 2021.</p>
+                        <span class="text-[10px] bg-celeste-900/30 text-celeste-300 px-2 py-0.5 rounded font-mono font-bold">La Novena Estrella</span>
+                    </div>
+                </div>
+
+                <!-- Caos Táctico Board -->
+                <div class="bg-slate-950 rounded-2xl border border-rojoAzul/30 overflow-hidden relative">
+                    <div class="bg-gradient-to-r from-rojoAzul to-celeste-800 px-6 py-4 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation text-white animate-pulse"></i>
+                            <h4 class="font-oswald text-md sm:text-lg font-bold uppercase tracking-wider text-white">REPORTE ESPECIAL: LA SILLA ELÉCTRICA CELESTE</h4>
+                        </div>
+                        <span class="text-[9px] bg-black/40 text-white font-bold px-2 py-0.5 rounded-full uppercase">Drama Reciente</span>
+                    </div>
+
+                    <div class="p-6 space-y-6">
+                        <div class="relative border-l border-slate-800 pl-6 space-y-6 ml-3">
+                            <!-- Event 1 -->
+                            <div class="relative">
+                                <span class="absolute -left-[30px] top-1 w-3 h-3 bg-rojoAzul rounded-full border-2 border-slate-950"></span>
+                                <h5 class="font-bold text-white text-sm">Martín Anselmi <span class="text-xs font-normal text-slate-400">| La Salida Sorpresa</span></h5>
+                                <p class="text-[10px] text-rojoAzul font-bold uppercase tracking-wider">El Cisma de la Directiva</p>
+                                <p class="text-slate-400 text-xs mt-1">
+                                    Pese a forjar una comunión gloriosa con la tribuna y revivir un sistema de juego maravilloso, diferencias infranqueables con el comité directivo precipitaron su adiós a finales del torneo. Un golpe seco al alma de los celestes.
+                                </p>
+                            </div>
+
+                            <!-- Event 2 -->
+                            <div class="relative">
+                                <span class="absolute -left-[30px] top-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-slate-950"></span>
+                                <h5 class="font-bold text-white text-sm">"Vicente" <span class="text-xs font-normal text-slate-400">| Campeón y Despedido</span></h5>
+                                <p class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Brevedad Absurda</p>
+                                <p class="text-slate-400 text-xs mt-1">
+                                    Conquistó la codiciada Concachampions de forma excelsa. No obstante, en La Máquina la lógica no aplica: discrepancias feroces con Iván Alonso desencadenaron su despido fulminante a escasas horas de alzar la copa continental.
+                                </p>
+                            </div>
+
+                            <!-- Event 3 -->
+                            <div class="relative">
+                                <span class="absolute -left-[30px] top-1 w-3 h-3 bg-amber-500 rounded-full border-2 border-slate-950"></span>
+                                <h5 class="font-bold text-white text-sm">Nicolás Larcamón <span class="text-xs font-normal text-slate-400">| El Abandono</span></h5>
+                                <p class="text-[10px] text-amber-400 font-bold uppercase tracking-wider">Sin Liguilla</p>
+                                <p class="text-slate-400 text-xs mt-1">
+                                    Larcamón llegó para reestructurar la defensa y clasificar holgadamente en el Clausura 2026. Sin embargo, alegando problemas estructurales irreconciliables, dimitió de forma unilateral a escasos días de abrir la eliminatoria final de Liguilla.
+                                </p>
+                            </div>
+
+                            <!-- Event 4 -->
+                            <div class="relative">
+                                <span class="absolute -left-[30px] top-1 w-3 h-3 bg-celeste-500 rounded-full border-2 border-slate-950"></span>
+                                <div class="p-3 bg-celeste-950/20 border border-celeste-500/20 rounded-lg">
+                                    <h5 class="font-bold text-white text-sm">Joel "Huiquidios" Huiqui <span class="text-xs font-normal text-slate-400">| El Bombero de la Final</span></h5>
+                                    <p class="text-[10px] text-celeste-400 font-bold uppercase tracking-wider">Hito Histórico</p>
+                                    <p class="text-slate-400 text-xs mt-1">
+                                        De las fuerzas básicas a la cúspide. Huiqui asumió con templanza e identidad pura el timón de forma interina, acomodó la táctica, unió al vestuario y, de manera épica, ¡ha calificado a Cruz Azul a la Gran Final del Clausura 2026!
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: NOTICIAS & POLÉMICAS -->
+            <section id="section-noticias" class="app-section hidden py-6">
+                <div class="text-center mb-10">
+                    <h2 class="font-oswald text-4xl font-bold uppercase tracking-wider text-white">Noticias & Verdades Incómodas</h2>
+                    <div class="w-24 h-1 bg-gradient-to-r from-celeste-500 to-rojoAzul mx-auto mt-3 rounded"></div>
+                    <p class="text-slate-400 mt-2 text-sm">El drama corporativo, deportivo y social que adereza la mística de La Máquina.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Article 1 -->
+                    <div class="bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex flex-col justify-between group hover:border-rojoAzul/50 transition-colors">
+                        <div class="p-5">
+                            <span class="text-[9px] bg-rojoAzul/20 text-rojoAzul font-bold px-2 py-0.5 rounded uppercase tracking-wider">Histórico</span>
+                            <h4 class="font-oswald text-lg font-bold text-white mt-3 group-hover:text-rojoAzul transition-colors">La Maldición "Cruzazulear"</h4>
+                            <p class="text-slate-400 text-xs leading-relaxed mt-2">
+                                Un fantasma colectivo cimentado en increíbles derrotas en tiempo de compensación (tales como las amargas finales del 2013 y 2024 ante América). Una dura lección de resistencia para una afición inquebrantable.
+                            </p>
+                        </div>
+                        <div class="p-4 bg-slate-900/30 border-t border-slate-900 text-[10px] text-slate-500 italic">
+                            "Templar el alma en las derrotas."
+                        </div>
+                    </div>
+
+                    <!-- Article 2 -->
+                    <div class="bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex flex-col justify-between group hover:border-celeste-500/50 transition-colors">
+                        <div class="p-5">
+                            <span class="text-[9px] bg-celeste-900/40 text-celeste-300 font-bold px-2 py-0.5 rounded uppercase tracking-wider">Cooperativa</span>
+                            <h4 class="font-oswald text-lg font-bold text-white mt-3 group-hover:text-celeste-400 transition-colors">La Gran Guerra de Billy Álvarez</h4>
+                            <p class="text-slate-400 text-xs leading-relaxed mt-2">
+                                El drama legal corporativo que involucró desfalcos, asambleas apócrifas y la huida de Billy Álvarez. La Máquina se defendió heroicamente de la inestabilidad de sus propios dirigentes.
+                            </p>
+                        </div>
+                        <div class="p-4 bg-slate-900/30 border-t border-slate-900 text-[10px] text-slate-500 italic">
+                            "El club pertenece a la cooperativa genuina."
+                        </div>
+                    </div>
+
+                    <!-- Article 3 -->
+                    <div class="bg-slate-950 rounded-xl overflow-hidden border border-slate-800 flex flex-col justify-between group hover:border-amber-500/50 transition-colors">
+                        <div class="p-5">
+                            <span class="text-[9px] bg-amber-500/10 text-amber-400 font-bold px-2 py-0.5 rounded uppercase tracking-wider">Fichajes</span>
+                            <h4 class="font-oswald text-lg font-bold text-white mt-3 group-hover:text-amber-400 transition-colors">La Era de Oro de los Promotores</h4>
+                            <p class="text-slate-400 text-xs leading-relaxed mt-2">
+                                Durante mucho tiempo el club se vio asolado por la contratación masiva de extranjeros de bajísimo rendimiento. Negocios opacos que finalmente fueron barridos por las auditorías de Iván Alonso.
+                            </p>
+                        </div>
+                        <div class="p-4 bg-slate-900/30 border-t border-slate-900 text-[10px] text-slate-500 italic">
+                            "Se prioriza la calidad sobre los negocios."
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: JUEGOS (TRIVIA & MEMORAMA & GUESS PLAYER) -->
+            <section id="section-juegos" class="app-section hidden py-6">
+                <div class="text-center mb-8">
+                    <span class="text-[10px] bg-celeste-500 text-white font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">Zona Interactiva</span>
+                    <h2 class="font-oswald text-4xl font-bold uppercase tracking-wider text-white mt-2">El Coliseo de Juegos Celestes</h2>
+                    <div class="w-24 h-1 bg-gradient-to-r from-celeste-500 to-rojoAzul mx-auto mt-3 rounded"></div>
+                    <p class="text-slate-400 mt-2 text-xs sm:text-sm">Pon a prueba tu corazón azulado. Juega a la gran trivia, al memorama o adivina la identidad de nuestros cracks.</p>
+                </div>
+
+                <!-- Game Mode Switcher Tabs -->
+                <div class="flex flex-wrap justify-center gap-2 mb-8">
+                    <button onclick="switchGameMode('trivia')" id="tab-trivia" class="px-5 py-2.5 rounded-xl font-bold bg-celeste-700 text-white text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-md shadow-celeste-700/20">
+                        <i class="fa-solid fa-graduation-cap"></i> Super Trivia 20
+                    </button>
+                    <button onclick="switchGameMode('memorama')" id="tab-memorama" class="px-5 py-2.5 rounded-xl font-bold bg-slate-950 text-slate-300 hover:bg-slate-900 text-xs sm:text-sm transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-clone"></i> Memorama
+                    </button>
+                    <button onclick="switchGameMode('adivina')" id="tab-adivina" class="px-5 py-2.5 rounded-xl font-bold bg-slate-950 text-slate-300 hover:bg-slate-900 text-xs sm:text-sm transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-question"></i> ¿Quién es el Jugador?
+                    </button>
+                </div>
+
+                <!-- SUB-GAME 1: TRIVIA -->
+                <div id="game-trivia-panel" class="max-w-2xl mx-auto bg-slate-950 rounded-2xl border border-slate-800 p-6 relative">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-bold text-celeste-400 uppercase">Pregunta <span id="trivia-current">1</span> de 20</span>
+                        <span class="text-xs font-mono text-slate-400">Puntaje: <span id="trivia-score" class="text-emerald-400 font-bold">0</span></span>
+                    </div>
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-slate-900 rounded-full h-1.5 mb-6 overflow-hidden">
+                        <div id="trivia-progress-bar" class="bg-gradient-to-r from-celeste-500 to-emerald-400 h-1.5 w-0 transition-all duration-300"></div>
+                    </div>
+
+                    <!-- Question Container -->
+                    <div id="trivia-question-box" class="space-y-4">
+                        <h3 id="trivia-question" class="text-base sm:text-lg font-bold text-white tracking-wide leading-snug">¿Cargando pregunta?</h3>
+                        <div id="trivia-answers" class="grid grid-cols-1 gap-3">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Feedback Panel -->
+                    <div id="trivia-feedback" class="hidden absolute inset-0 bg-slate-950/95 rounded-2xl flex flex-col items-center justify-center p-6 text-center z-20 border border-slate-800">
+                        <div id="feedback-icon" class="text-5xl mb-3"></div>
+                        <h4 id="feedback-title" class="text-xl font-bold text-white mb-2">Retroalimentación</h4>
+                        <p id="feedback-text" class="text-slate-300 text-xs sm:text-sm max-w-md mb-6 leading-relaxed"></p>
+                        <button onclick="nextTriviaQuestion()" class="px-5 py-2.5 bg-celeste-600 hover:bg-celeste-500 text-white font-bold text-xs rounded-xl transition-all">
+                            Siguiente Pregunta <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- Results Panel -->
+                    <div id="trivia-results" class="hidden text-center py-6 space-y-4">
+                        <i class="fa-solid fa-trophy text-5xl text-amber-400 animate-bounce"></i>
+                        <h3 class="font-oswald text-3xl font-bold text-white uppercase tracking-wider">Fin de la Trivia</h3>
+                        <p class="text-slate-300 text-xs max-w-sm mx-auto">Has completado el desafío completo de los 20 reactivos cementeros.</p>
+                        
+                        <div class="flex justify-center gap-6 py-2">
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 min-w-[100px]">
+                                <span class="block text-2xl font-bold text-celeste-400" id="results-correct">0</span>
+                                <span class="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Aciertos</span>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded-xl border border-slate-800 min-w-[100px]">
+                                <span class="block text-2xl font-bold text-rojoAzul" id="results-pct">0%</span>
+                                <span class="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Acierto %</span>
+                            </div>
+                        </div>
+
+                        <h4 id="results-verdict" class="text-sm font-bold text-emerald-400">Análisis final</h4>
+                        <button onclick="restartTrivia()" class="px-6 py-2.5 bg-celeste-600 hover:bg-celeste-500 text-white font-bold text-xs rounded-xl transition-all inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i> Volver a Empezar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SUB-GAME 2: MEMORAMA -->
+                <div id="game-memorama-panel" class="hidden max-w-3xl mx-auto bg-slate-950 rounded-2xl border border-slate-800 p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Empareja los Símbolos</h3>
+                            <p class="text-[10px] text-slate-400">Localiza las copas, estrellas e íconos celestes en la menor cantidad de movimientos.</p>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <span class="text-xs font-mono text-slate-300">Movimientos: <span id="memo-moves" class="text-celeste-400 font-bold">0</span></span>
+                            <button onclick="initMemorama()" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-850 text-[10px] font-bold text-white rounded-lg transition-all border border-slate-800">
+                                <i class="fa-solid fa-arrow-rotate-right mr-1"></i> Reiniciar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="memorama-board" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+                        <!-- Filled Dynamically -->
+                    </div>
+
+                    <div id="memorama-win" class="hidden mt-6 p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-center space-y-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-3xl text-emerald-400 animate-pulse"></i>
+                        <h4 class="font-bold text-white text-sm">¡Excelente memoria!</h4>
+                        <p class="text-slate-300 text-xs max-w-xs mx-auto">Completaste el tablero celeste en <span id="memo-win-moves" class="font-bold text-emerald-400">0</span> movimientos.</p>
+                        <button onclick="initMemorama()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-all">Jugar de Nuevo</button>
+                    </div>
+                </div>
+
+                <!-- SUB-GAME 3: GUESS THE PLAYER -->
+                <div id="game-adivina-panel" class="hidden max-w-md mx-auto bg-slate-950 rounded-2xl border border-slate-800 p-6 text-center">
+                    <h3 class="text-base font-bold text-white">Adivina al Guerrero Celeste</h3>
+                    <p class="text-[10px] text-slate-400 mb-4">Usa las pistas posicionales e históricas para descifrar de qué jugador de la plantilla actual se trata.</p>
+                    
+                    <div class="w-24 h-24 bg-slate-900 rounded-full border border-celeste-500/50 mx-auto flex items-center justify-center text-3xl text-celeste-500/40 shadow-inner relative mb-4">
+                        <i class="fa-solid fa-user-ninja"></i>
+                        <span id="adivina-position-tag" class="absolute -bottom-1 bg-rojoAzul px-2.5 py-0.5 rounded-full text-[8px] font-bold text-white uppercase tracking-wider">PUESTO</span>
+                    </div>
+
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 text-left space-y-2.5 mb-5 text-xs">
+                        <div class="flex items-start gap-1.5">
+                            <span class="text-celeste-400 font-bold">Pista 1:</span>
+                            <span id="adivina-clue1" class="text-slate-300">...</span>
+                        </div>
+                        <div class="flex items-start gap-1.5">
+                            <span class="text-celeste-400 font-bold">Pista 2:</span>
+                            <span id="adivina-clue2" class="text-slate-300">...</span>
+                        </div>
+                    </div>
+
+                    <div id="adivina-options" class="grid grid-cols-2 gap-2.5 mb-4">
+                        <!-- Filled Dynamically -->
+                    </div>
+
+                    <div id="adivina-result-msg" class="hidden p-3 rounded-lg text-xs font-bold mb-4"></div>
+
+                    <button onclick="nextAdivina()" class="px-4 py-2 bg-slate-900 hover:bg-slate-850 text-white font-bold text-xs rounded-xl border border-slate-800 transition-all">
+                        Siguiente Jugador <i class="fa-solid fa-angle-right ml-1"></i>
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- PLAYER PROFILE DETAIL MODAL (Dinamically opened when user clicks player in starting XI or substitutes) -->
+    <div id="playerModal" class="hidden fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-6 relative overflow-hidden shadow-2xl">
+            <!-- Decorative Light Flare -->
+            <div class="absolute -top-12 -right-12 w-28 h-28 bg-celeste-600/10 rounded-full blur-2xl"></div>
+
+            <!-- Header Info -->
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-16 h-16 bg-slate-950 border border-slate-800 rounded-2xl flex items-center justify-center text-3xl text-celeste-500 shadow-inner relative">
+                    <span id="modal-jersey" class="absolute top-1 left-1 text-[8px] font-black bg-celeste-600 text-white px-1.5 rounded-full">#</span>
+                    <i id="modal-icon" class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <h3 id="modal-name" class="font-oswald text-2xl font-bold text-white tracking-wider">Nombre del Jugador</h3>
+                    <div class="flex gap-2 items-center mt-0.5">
+                        <span id="modal-position" class="text-[9px] font-extrabold uppercase bg-slate-800 text-slate-300 px-2 py-0.5 rounded tracking-wider">POSICION</span>
+                        <span id="modal-nationality" class="text-xs text-slate-400">Nacionalidad</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Block -->
+            <div class="grid grid-cols-3 gap-2.5 mb-6 text-center">
+                <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                    <span class="block text-xs text-slate-500 uppercase tracking-widest">Partidos</span>
+                    <span id="modal-stat-pj" class="text-base font-bold text-white">0</span>
+                </div>
+                <div id="modal-stat-dynamic-label-box" class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                    <span id="modal-stat-dynamic-label" class="block text-xs text-slate-500 uppercase tracking-widest">Goles</span>
+                    <span id="modal-stat-dynamic-val" class="text-base font-bold text-white">0</span>
+                </div>
+                <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                    <span class="block text-xs text-slate-500 uppercase tracking-widest">Valor</span>
+                    <span id="modal-stat-val" class="text-xs font-bold text-emerald-400 mt-1 block">€0M</span>
+                </div>
+            </div>
+
+            <!-- Player Fun Fact / Biography Clues -->
+            <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-xs text-slate-300 space-y-2 mb-6">
+                <h4 class="font-bold text-celeste-400 flex items-center gap-1"><i class="fa-solid fa-quote-left text-[10px]"></i> Perfil & Anécdota</h4>
+                <p id="modal-bio" class="leading-relaxed italic">Biografía y datos relevantes del jugador.</p>
+            </div>
+
+            <!-- Close Action button -->
+            <button onclick="closePlayerModal()" class="w-full py-3 bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-white font-bold text-xs rounded-xl transition-all uppercase tracking-wider">
+                Cerrar Panel <i class="fa-solid fa-circle-xmark ml-1 text-rojoAzul"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800/80 py-8 text-center text-slate-600 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+            <div class="flex justify-center space-x-5 text-base">
+                <a href="javascript:void(0)" class="hover:text-celeste-500 transition-colors"><i class="fa-brands fa-facebook"></i></a>
+                <a href="javascript:void(0)" class="hover:text-celeste-500 transition-colors"><i class="fa-brands fa-twitter"></i></a>
+                <a href="javascript:void(0)" class="hover:text-celeste-500 transition-colors"><i class="fa-brands fa-instagram"></i></a>
+                <a href="javascript:void(0)" class="hover:text-celeste-500 transition-colors"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+            <div class="flex justify-center gap-4 text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                <button onclick="navigateTo('historia')" class="hover:text-white">Historia</button>
+                <button onclick="navigateTo('alineacion')" class="hover:text-white">Alineación</button>
+                <button onclick="navigateTo('tecnicos')" class="hover:text-white">DTs</button>
+                <button onclick="navigateTo('juegos')" class="hover:text-white">Zona Gamer</button>
+            </div>
+            <p class="max-w-md mx-auto text-[10px] text-slate-600">
+                Este sitio es un tributo pasional interactivo del aficionado celeste. Todos los derechos reservados al Club Deportivo Cruz Azul. Joel Huiqui liderando en la final.
+            </p>
+            <p>&copy; 2026 Cruz Azul Portal Fans. Hecho para la Novena y Décima Estrella.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Engine -->
+    <script>
+        // -------------------------------------------------------------
+        // STATE DATA FOR DETAILED PLAYER MODALS
+        // -------------------------------------------------------------
+        const playerDetails = {
+            "Kevin Mier": {
+                name: "Kevin Mier",
+                jersey: "23",
+                pos: "Portero",
+                icon: "fa-hand-back-fist",
+                nationality: "Colombiano (Selección Nacional)",
+                pj: "16",
+                dynLabel: "Arco Cero",
+                dynVal: "8 Partidos",
+                val: "€6.50M",
+                bio: "Guardameta de enorme envergadura, reflejos felinos y excelente juego de pies. Llegó de Atlético Nacional para consagrarse como la estrella del arco tras la marcha de Corona."
+            },
+            "Andrés Gudiño": {
+                name: "Andrés Gudiño",
+                jersey: "1",
+                pos: "Portero",
+                icon: "fa-hand-back-fist",
+                nationality: "Mexicano",
+                pj: "4",
+                dynLabel: "Arco Cero",
+                dynVal: "2 Partidos",
+                val: "€2.50M",
+                bio: "Pilar de lealtad absoluta. Cuando la portería ha necesitado calma y solvencia en momentos de rotación o lesión, 'Gudi' ha respondido con valentía y atajadas valiosas."
+            },
+            "Emmanuel Ochoa": {
+                name: "Emmanuel Ochoa",
+                jersey: "30",
+                pos: "Portero",
+                icon: "fa-hand-back-fist",
+                nationality: "Mexicano-Estadounidense",
+                pj: "1",
+                dynLabel: "Arco Cero",
+                dynVal: "0 Partidos",
+                val: "€1.00M",
+                bio: "Joven guardameta prospecto de gran proyección. Procedente de los San Jose Earthquakes de la MLS y convocado frecuente de la Selección Mexicana Sub-20."
+            },
+            "Jorge Rodarte": {
+                name: "Jorge Rodarte",
+                jersey: "22",
+                pos: "Defensa Lateral Derecho",
+                icon: "fa-shield-halved",
+                nationality: "Mexicano",
+                pj: "11",
+                dynLabel: "Asistencias",
+                dynVal: "2",
+                val: "€1.50M",
+                bio: "Canterano revelación consolidado por Joel Huiqui en el cuadro bajo en el Clausura 2026. Destaca por su dinamismo para incorporarse al carril derecho ofensivo."
+            },
+            "Willer Ditta": {
+                name: "Willer Ditta",
+                jersey: "4",
+                pos: "Defensa Central",
+                icon: "fa-shield-halved",
+                nationality: "Colombiano",
+                pj: "15",
+                dynLabel: "Quites exitosos",
+                dynVal: "28",
+                val: "€5.50M",
+                bio: "Un auténtico guerrero del aire y del choque físico. Aporta una potencia sin igual en las coberturas traseras y se erige como el líder de la zaga en el Clausura 2026."
+            },
+            "Gonzalo Piovi": {
+                name: "Gonzalo Piovi",
+                jersey: "33",
+                pos: "Defensa Central / LI",
+                icon: "fa-shield-halved",
+                nationality: "Argentino",
+                pj: "14",
+                dynLabel: "Goles de Penal",
+                dynVal: "1",
+                val: "€2.20M",
+                bio: "Defensor zurdo de increíble técnica para trazos largos e incisivos. Aunque ha recibido duras críticas de la afición por su inconsistencia, se mantiene como titular para Huiqui."
+            },
+            "Omar Campos": {
+                name: "Omar Campos",
+                jersey: "3",
+                pos: "Defensa Lateral Izquierdo",
+                icon: "fa-shield-halved",
+                nationality: "Mexicano",
+                pj: "15",
+                dynLabel: "Recuperaciones",
+                dynVal: "21",
+                val: "€4.50M",
+                bio: "Llegó procedente del Santos/LAFC para blindar la banda izquierda. Su rapidez y capacidad asociativa con Rotondi han creado una sociedad letal por el costado izquierdo."
+            },
+            "Jesús Orozco Chiquete": {
+                name: "Jesús Orozco Chiquete",
+                jersey: "5",
+                pos: "Defensa Central",
+                icon: "fa-shield-halved",
+                nationality: "Mexicano",
+                pj: "6",
+                dynLabel: "Quites",
+                dynVal: "11",
+                val: "€6.00M",
+                bio: "Una de las joyas del balompié mexicano con proyección europea. Ofrece una solidez excelente como central izquierdo o lateral de marca ferrea."
+            },
+            "Amaury García": {
+                name: "Amaury García",
+                jersey: "17",
+                pos: "Mediocampista Contención",
+                icon: "fa-circle-nodes",
+                nationality: "Mexicano",
+                pj: "12",
+                dynLabel: "Robos",
+                dynVal: "19",
+                val: "€700K",
+                bio: "Un todo terreno en la contención táctica. Aporta equilibrio, coberturas inteligentes y la solidez que permite soltar a los centrocampistas creativos."
+            },
+            "Carlos Rodríguez": {
+                name: "Carlos Rodríguez",
+                jersey: "19",
+                pos: "Mediocampista Mixto",
+                icon: "fa-circle-nodes",
+                nationality: "Mexicano (Selección Nacional)",
+                pj: "15",
+                dynLabel: "Pases Clave",
+                dynVal: "24",
+                val: "€5.50M",
+                bio: "El cerebro conductor de la Máquina. Conduce la bola con sutileza, distribuye el juego de manera impecable y es el pilar de la Selección Mexicana."
+            },
+            "José Paradela": {
+                name: "José Paradela",
+                jersey: "20",
+                pos: "Mediocentro Ofensivo",
+                icon: "fa-circle-nodes",
+                nationality: "Argentino",
+                pj: "14",
+                dynLabel: "Asistencias",
+                dynVal: "5",
+                val: "€9.00M",
+                bio: "Fichaje estelar de 10 millones de euros. Creatividad total, gran conducción individual en espacios cortos y un disparo de media distancia temible."
+            },
+            "Agustín Palavecino": {
+                name: "Agustín Palavecino",
+                jersey: "8",
+                pos: "Mediocampista / Volante Derecho",
+                icon: "fa-circle-nodes",
+                nationality: "Argentino",
+                pj: "13",
+                dynLabel: "Goles",
+                dynVal: "2",
+                val: "€4.50M",
+                bio: "Llegó como refuerzo en el mercado de invierno de 2026. Aporta un enorme sacrificio en defensa y una gran llegada por sorpresa al área contraria."
+            },
+            "Carlos Rodolfo Rotondi": {
+                name: "Carlos Rodolfo Rotondi",
+                jersey: "29",
+                pos: "Volante / Extremo Izquierdo",
+                icon: "fa-bullseye",
+                nationality: "Argentino",
+                pj: "16",
+                dynLabel: "Goles",
+                dynVal: "4",
+                val: "€3.00M",
+                bio: "El corazón y motor de la banda izquierda celeste. Festeja cada barrida y centro como si fuera un gol; su entrega enamora incondicionalmente a la afición."
+            },
+            "Christian Ebere": {
+                name: "Christian Ebere",
+                jersey: "11",
+                pos: "Delantero Centro",
+                icon: "fa-bullseye",
+                nationality: "Nigeriano",
+                pj: "10",
+                dynLabel: "Goles Liguilla",
+                dynVal: "3",
+                val: "€900K",
+                bio: "La sorpresa total de la Liguilla Clausura 2026. Joel Huiqui confió plenamente en él como delantero centro titular y el nigeriano respondió con goles determinantes rumbo a la Final."
+            },
+            "Jeremy Márquez": {
+                name: "Jeremy Márquez",
+                jersey: "16",
+                pos: "Mediocentro",
+                icon: "fa-circle-nodes",
+                nationality: "Mexicano",
+                pj: "10",
+                dynLabel: "Asistencias",
+                dynVal: "1",
+                val: "€5.50M",
+                bio: "Habilidoso recuperador y distribuidor. Llegó procedente del Atlas de Guadalajara para darle frescura y competencia interna de primer nivel al mediocampo."
+            },
+            "Andrés Montaño": {
+                name: "Andrés Montaño",
+                jersey: "10",
+                pos: "Mediocentro Ofensivo",
+                icon: "fa-circle-nodes",
+                nationality: "Mexicano",
+                pj: "8",
+                dynLabel: "Disparos",
+                dynVal: "12",
+                val: "€1.50M",
+                bio: "Zurdo de exquisita pegada de media distancia y cambio de ritmo desequilibrante. Un relevo de lujo para romper líneas defensivas replegadas."
+            },
+            "Luka Romero": {
+                name: "Luka Romero",
+                jersey: "18",
+                pos: "Extremo Derecho",
+                icon: "fa-bullseye",
+                nationality: "Argentino / Mexicano (Nacido en Durango)",
+                pj: "9",
+                dynLabel: "Goles",
+                dynVal: "1",
+                val: "€3.20M",
+                bio: "Extremo desequilibrante con pasado en el Milan, Lazio y Almería. Posee un regate endemoniado en el mano a mano y una proyección espectacular."
+            },
+            "Nicolás Ibáñez": {
+                name: "Nicolás Ibáñez",
+                jersey: "7",
+                pos: "Delantero Centro",
+                icon: "fa-bullseye",
+                nationality: "Argentino",
+                pj: "8",
+                dynLabel: "Goles Clausura",
+                dynVal: "2",
+                val: "€2.20M",
+                bio: "Un romperredes de comprobada eficacia en Liga MX. Llegó de Tigres para aportar contundencia aérea y liderazgo ofensivo en la fase crítica del certamen."
+            },
+            "Gabriel Fernández": {
+                name: "Gabriel Fernández",
+                jersey: "21",
+                pos: "Delantero Centro",
+                icon: "fa-bullseye",
+                nationality: "Uruguayo",
+                pj: "14",
+                dynLabel: "Goles Totales 2026",
+                dynVal: "15 Goles",
+                val: "€1.80M",
+                bio: "El 'Toro'. Máximo romperredes del equipo con 15 dianas en la temporada. Un portento físico que arrastra marcas y anota con fiereza en el área rival."
+            },
+            "Mateo Levy": {
+                name: "Mateo Levy",
+                jersey: "214",
+                pos: "Delantero Centro",
+                icon: "fa-bullseye",
+                nationality: "Mexicano Sub-20",
+                pj: "5",
+                dynLabel: "Goles",
+                dynVal: "1",
+                val: "€1.00M",
+                bio: "Una de las grandes esperanzas de la cantera celeste. Delantero espigado de gran técnica individual, con olfato goleador nato que madura rápidamente con Huiqui."
+            },
+            "Amaury Morales": {
+                name: "Amaury Morales",
+                jersey: "194",
+                pos: "Extremo Izquierdo",
+                icon: "fa-bullseye",
+                nationality: "Mexicano Sub-20",
+                pj: "4",
+                dynLabel: "Regates exitosos",
+                dynVal: "6",
+                val: "€2.00M",
+                bio: "Canterano rapidísimo de desborde elástico y vertical. Convocado indiscutible con la Selección Nacional de México Sub-20."
+            }
+        };
+
+        // 20 Trivia Questions pool
+        const triviaQuestions = [
+            {
+                q: "¿En qué año se fundó el Club Deportivo Cruz Azul como equipo de fútbol amateur?",
+                options: ["1927", "1950", "1964", "1971"],
+                correct: 0,
+                desc: "Fue fundado el 22 de mayo de 1927 por iniciativa de la cementera Cruz Azul en Jasso, Hidalgo."
+            },
+            {
+                q: "¿Quién es el máximo goleador histórico del Cruz Azul en torneos oficiales?",
+                options: ["Francisco Palencia", "Santiago Giménez", "Carlos Hermosillo", "Tito Villa"],
+                correct: 2,
+                desc: "Carlos Hermosillo anotó un total de 198 goles oficiales con la máquina celeste."
+            },
+            {
+                q: "¿Qué legendario arquero celeste fue apodado 'El Superman'?",
+                options: ["Miguel Marín", "Robert Dante Siboldi", "Jesús Corona", "Óscar Pérez"],
+                correct: 0,
+                desc: "Miguel 'El Gato' Marín fue bautizado como 'El Superman' por el cronista Ángel Fernández por sus atajadas voladoras."
+            },
+            {
+                q: "¿Contra qué equipo ganó Cruz Azul la famosa novena estrella en el Guard1anes 2021?",
+                options: ["América", "Santos Laguna", "León", "Chivas"],
+                correct: 1,
+                desc: "La novena liga se obtuvo ganando en el global 2-1 al equipo de Santos Laguna en el Estadio Azteca."
+            },
+            {
+                q: "¿Quién fue el director técnico que guió a Cruz Azul al campeonato de Liga en Invierno 1997?",
+                options: ["Enrique Meza", "Víctor Manuel Vucetich", "Luis Fernando Tena", "Ignacio Trelles"],
+                correct: 2,
+                desc: "Luis Fernando Tena fue el estratega que rompió la sequía ganándole la final a León."
+            },
+            {
+                q: "Como club social y cultural, ¿cuántas Copas de Campeones de CONCACAF ostenta el palmarés celeste?",
+                options: ["3", "5", "6", "8"],
+                correct: 2,
+                desc: "La Máquina posee 6 títulos continentales de CONCACAF, siendo uno de los clubes más laureados de la confederación."
+            },
+            {
+                q: "¿En qué estado de la República Mexicana nació originalmente el Cruz Azul?",
+                options: ["Ciudad de México", "Hidalgo", "Puebla", "Jalisco"],
+                correct: 1,
+                desc: "Nació en Jasso, estado de Hidalgo, hogar de la planta productora de cemento."
+            },
+            {
+                q: "En el argot e identidad de Cruz Azul, ¿qué bulto representa a una de sus mascotas tradicionales?",
+                options: ["Costalito", "Cementito", "Azulejo", "El Constructor"],
+                correct: 0,
+                desc: "Costalito, que representa un costal de cemento, es una de las mascotas tradicionales junto con el conejo."
+            },
+            {
+                q: "Martín Anselmi, recordado estratega, causó polémica con su salida tras diferencias internas. ¿De qué nacionalidad es?",
+                options: ["Español", "Mexicano", "Uruguayo", "Argentino"],
+                correct: 3,
+                desc: "Martín Anselmi nació en Argentina y estructuró una de las épocas con mayor fútbol vistoso del club."
+            },
+            {
+                q: "Un DT apodado 'Vicente' sacó campeón al equipo de la Concacaf y extrañamente fue destituido poco después. ¿Qué nacionalidad poseía?",
+                options: ["Uruguayo", "Argentino", "Mexicano", "Colombiano"],
+                correct: 0,
+                desc: "Vicente Sánchez, de origen uruguayo, logró la Concachampions pero de forma polémica fue cesado de inmediato."
+            },
+            {
+                q: "¿Quién asumió de forma interina la dirección técnica rescatando al equipo para meterlo a la Final?",
+                options: ["Chaco Giménez", "Joel Huiqui", "Joaquín Moreno", "Óscar Pérez"],
+                correct: 1,
+                desc: "¡Joel 'Huiquidios' Huiqui! Asumió el rol de bombero tras el abandono de Larcamón y desató la locura metiéndose a la gran final."
+            },
+            {
+                q: "Qué técnico argentino abandonó inesperadamente al club en vísperas de disputar la Liguilla?",
+                options: ["Ricardo La Volpe", "Nicolás Larcamón", "Pedro Caixinha", "Antonio Mohamed"],
+                correct: 1,
+                desc: "Nicolás Larcamón dejó estupefacta a la directiva y afición marchándose justo antes de iniciar la liguilla del Clausura 2026."
+            },
+            {
+                q: "¿Quién anotó el gol de oro con la cara ensangrentada que le dio el título a Cruz Azul en 1997?",
+                options: ["Carlos Hermosillo", "Francisco Palencia", "Benjamín Galindo", "Lupillo Castañeda"],
+                correct: 0,
+                desc: "Carlos Hermosillo, tras recibir una brutal patada de Ángel David Comizzo, anotó el penal definitorio con sangre en el rostro."
+            },
+            {
+                q: "¿Cuál fue el legendario director técnico que ganó el bicampeonato en los años 1978-1979 y 1979-1980?",
+                options: ["Ignacio Trelles", "Jorge Marik", "Raúl Cárdenas", "Enrique Meza"],
+                correct: 0,
+                desc: "Don Ignacio Trelles dirigió majestuosamente a ese plantel celeste para lograr el bicampeonato de fines de los setenta."
+            },
+            {
+                q: "¿Cuál es el estadio donde Cruz Azul ejerce su localía en este torneo Clausura 2026 en la CDMX?",
+                options: ["Estadio Olímpico Universitario", "Estadio Ciudad de los Deportes", "Estadio Azteca", "Estadio Corregidora"],
+                correct: 1,
+                desc: "Cruz Azul juega de local en el Estadio Ciudad de los Deportes (antiguamente llamado Estadio Azul)."
+            },
+            {
+                q: "¿Quién es el actual arquero titular colombiano que destaca por su impecable juego de pies?",
+                options: ["Kevin Mier", "Andrés Gudiño", "Emmanuel Ochoa", "Camilo Vargas"],
+                correct: 0,
+                desc: "El talentoso portero colombiano Kevin Mier se ha consolidado como figura y pilar indiscutible del arco azul."
+            },
+            {
+                q: "¿Cómo se le conoce popularmente a la dramática serie de finales de liga perdidas en los últimos minutos?",
+                options: ["Subcampeonitis", "La maldición azul", "Cruzazuleadas", "Azulazos"],
+                correct: 2,
+                desc: "El término 'Cruzazulear' incluso fue adoptado para denotar perder algo casi asegurado en el último suspiro."
+            },
+            {
+                q: "¿Qué rival venció a Cruz Azul en la final de la Copa Libertadores del 2001 en ronda de penales?",
+                options: ["Boca Juniors", "River Plate", "Palmeiras", "São Paulo"],
+                correct: 0,
+                desc: "Tras una mítica victoria celeste en La Bombonera por 1-0, Boca Juniors ganó la Libertadores en los fatídicos penales."
+            },
+            {
+                q: "¿Qué mediocampista histórico usaba el dorsal 10, apodado 'El Chaco'?",
+                options: ["Christian Giménez", "César Delgado", "Ángel Morales", "Mauro Formica"],
+                correct: 0,
+                desc: "Christian 'Chaco' Giménez portó con jerarquía absoluta la camiseta número 10 por casi una década."
+            },
+            {
+                q: "¿Quién de estos delanteros de la plantilla actual es originario de Nigeria?",
+                options: ["Luka Romero", "Giorgos Giakoumakis", "Nicolás Ibáñez", "Christian Ebere"],
+                correct: 3,
+                desc: "Christian Ebere es originario de Nigeria y se ha erigido como el titular del ataque azul en esta liguilla."
+            }
+        ];
+
+        // Players Adivina Game pool data
+        const adivinaPool = [
+            { name: "Kevin Mier", pos: "PORTERO", c1: "Es de origen colombiano y destaca por su espectacular juego de pies.", c2: "Llegó al club tras grandes actuaciones con Atlético Nacional en su país natal." },
+            { name: "Willer Ditta", pos: "DEFENSA", c1: "Defensa central colombiano con gran corpulencia física y velocidad de reacción.", c2: "Es líder absoluto en los duelos de uno contra uno terrestre y aéreo." },
+            { name: "Gonzalo Piovi", pos: "DEFENSA", c1: "Defensor argentino zurdo de excelente técnica para salir jugando desde el fondo.", c2: "Destaca por sus trazos de larga distancia e implacables cobros de penal." },
+            { name: "Jesús Orozco Chiquete", pos: "DEFENSA", c1: "Joven baluarte defensivo mexicano que se desempeña como central o lateral izquierdo.", c2: "Su apodo termina en 'Chiquete' y tiene una alta proyección europea." },
+            { name: "Charly Rodríguez", pos: "CENTROCAMPISTA", c1: "Fino mediocentro creador mexicano que lleva la número 19 con un toque magistral.", c2: "Es pilar del mediocampo y un constante seleccionado nacional de México." },
+            { name: "Carlos Rodolfo Rotondi", pos: "DELANTERO", c1: "Atacante o carrilero argentino conocido por su entrega incondicional por la banda izquierda.", c2: "Su característico festejo lleno de garra y sus constantes desbordes enamoraron a la afición." },
+            { name: "Christian Ebere", pos: "DELANTERO", c1: "Se consagró como el delantero centro titular en esta sorpresiva liguilla de Huiqui.", c2: "Es de origen nigeriano y viste la camiseta dorsal número 11." },
+            { name: "Luka Romero", pos: "DELANTERO", c1: "Joven extremo habilidoso nacido en Durango pero de nacionalidad argentina.", c2: "Ha jugado en grandes clubes del mercado europeo como Lazio y el AC Milan." }
+        ];
+
+        // -------------------------------------------------------------
+        // APPLICATION INITIALIZATION & NAVIGATION SYSTEM
+        // -------------------------------------------------------------
+        window.onload = function() {
+            // Default load 'inicio'
+            navigateTo('inicio');
+            initTrivia();
+            initMemorama();
+            initAdivina();
+
+            // Mobile menu listeners
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+        };
+
+        function navigateTo(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.app-section').forEach(sect => {
+                sect.classList.add('hidden');
+            });
+
+            // Show current section
+            const targetSection = document.getElementById(`section-${sectionId}`);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // Update Desktop Nav Highlight
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if (link.getAttribute('data-target') === sectionId) {
+                    link.classList.add('text-white', 'border-b-2', 'border-celeste-500');
+                    link.classList.remove('text-slate-300');
+                } else {
+                    link.classList.remove('text-white', 'border-b-2', 'border-celeste-500');
+                    link.classList.add('text-slate-300');
+                }
+            });
+
+            // Close mobile dropdown menu
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileMenu) {
+                mobileMenu.classList.add('hidden');
+            }
+        }
+
+        // -------------------------------------------------------------
+        // PLAYER MODAL CONTROLLER
+        // -------------------------------------------------------------
+        function openPlayerModal(playerName) {
+            const data = playerDetails[playerName];
+            if (!data) return;
+
+            document.getElementById('modal-name').innerText = data.name;
+            document.getElementById('modal-jersey').innerText = `#${data.jersey}`;
+            document.getElementById('modal-position').innerText = data.pos;
+            document.getElementById('modal-nationality').innerText = data.nationality;
+            document.getElementById('modal-stat-pj').innerText = data.pj;
+            document.getElementById('modal-stat-dynamic-label').innerText = data.dynLabel;
+            document.getElementById('modal-stat-dynamic-val').innerText = data.dynVal;
+            document.getElementById('modal-stat-val').innerText = data.val;
+            document.getElementById('modal-bio').innerText = data.bio;
+
+            // Icon class swap
+            const iconEl = document.getElementById('modal-icon');
+            iconEl.className = `fa-solid ${data.icon}`;
+
+            // Show Modal
+            document.getElementById('playerModal').classList.remove('hidden');
+        }
+
+        function closePlayerModal() {
+            document.getElementById('playerModal').classList.add('hidden');
+        }
+
+        // -------------------------------------------------------------
+        // GAME ENGINE: TRIVIA (20 QUESTIONS)
+        // -------------------------------------------------------------
+        let currentTriviaIndex = 0;
+        let score = 0;
+
+        function initTrivia() {
+            currentTriviaIndex = 0;
+            score = 0;
+            document.getElementById('trivia-score').innerText = '0';
+            document.getElementById('trivia-results').classList.add('hidden');
+            document.getElementById('trivia-question-box').classList.remove('hidden');
+            showTriviaQuestion();
+        }
+
+        function showTriviaQuestion() {
+            // Update question counts & Progress
+            document.getElementById('trivia-current').innerText = currentTriviaIndex + 1;
+            const percentage = (currentTriviaIndex / 20) * 100;
+            document.getElementById('trivia-progress-bar').style.width = `${percentage}%`;
+
+            const qData = triviaQuestions[currentTriviaIndex];
+            document.getElementById('trivia-question').innerText = qData.q;
+
+            const answersContainer = document.getElementById('trivia-answers');
+            answersContainer.innerHTML = '';
+
+            qData.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left bg-slate-900 hover:bg-slate-800 p-3.5 rounded-xl border border-slate-800 hover:border-celeste-500/50 text-slate-300 hover:text-white font-medium transition-all text-xs sm:text-sm flex items-center justify-between group";
+                btn.innerHTML = `
+                    <span>${opt}</span>
+                    <i class="fa-solid fa-circle-chevron-right opacity-0 group-hover:opacity-100 text-celeste-500 transition-opacity"></i>
+                `;
+                btn.onclick = () => submitAnswer(idx);
+                answersContainer.appendChild(btn);
+            });
+        }
+
+        function submitAnswer(idx) {
+            const qData = triviaQuestions[currentTriviaIndex];
+            const isCorrect = (idx === qData.correct);
+
+            if (isCorrect) {
+                score++;
+                document.getElementById('trivia-score').innerText = score;
+                showFeedback(true, "¡Elección Correcta!", qData.desc);
+            } else {
+                showFeedback(false, "Respuesta Incorrecta", `La respuesta correcta era: **${qData.options[qData.correct]}**. <br><br>${qData.desc}`);
+            }
+        }
+
+        function showFeedback(isCorrect, title, message) {
+            const feedbackOverlay = document.getElementById('trivia-feedback');
+            const icon = document.getElementById('feedback-icon');
+            const titleEl = document.getElementById('feedback-title');
+            const textEl = document.getElementById('feedback-text');
+
+            if (isCorrect) {
+                icon.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i>`;
+                titleEl.className = "text-xl font-bold text-emerald-400 mb-1";
+            } else {
+                icon.innerHTML = `<i class="fa-solid fa-circle-xmark text-rojoAzul"></i>`;
+                titleEl.className = "text-xl font-bold text-rojoAzul mb-1";
+            }
+
+            titleEl.innerText = title;
+            textEl.innerHTML = message;
+            feedbackOverlay.classList.remove('hidden');
+        }
+
+        function nextTriviaQuestion() {
+            document.getElementById('trivia-feedback').classList.add('hidden');
+            currentTriviaIndex++;
+
+            if (currentTriviaIndex < 20) {
+                showTriviaQuestion();
+            } else {
+                // Done
+                document.getElementById('trivia-progress-bar').style.width = `100%`;
+                document.getElementById('trivia-question-box').classList.add('hidden');
+                document.getElementById('trivia-results').classList.remove('hidden');
+
+                document.getElementById('results-correct').innerText = score;
+                const pct = Math.round((score / 20) * 100);
+                document.getElementById('results-pct').innerText = `${pct}%`;
+
+                const verdictEl = document.getElementById('results-verdict');
+                if (score === 20) {
+                    verdictEl.innerText = "¡Eres una deidad cementera al nivel de Joel Huiqui! Perfecto.";
+                    verdictEl.className = "text-sm font-bold text-amber-400";
+                } else if (score >= 15) {
+                    verdictEl.innerText = "¡Fanático de hueso colorado! Sabes muchísimo de la historia celeste.";
+                    verdictEl.className = "text-sm font-bold text-emerald-400";
+                } else if (score >= 10) {
+                    verdictEl.innerText = "¡Buen aficionado! Conoces las mejores gestas pero hay detalles por pulir.";
+                    verdictEl.className = "text-sm font-bold text-celeste-400";
+                } else {
+                    verdictEl.innerText = "Parece que te hace falta sintonizar más partidos y empaparte de historia.";
+                    verdictEl.className = "text-sm font-bold text-rojoAzul";
+                }
+            }
+        }
+
+        function restartTrivia() {
+            initTrivia();
+        }
+
+        // -------------------------------------------------------------
+        // GAME ENGINE: MEMORAMA
+        // -------------------------------------------------------------
+        const memoItems = [
+            { icon: "🏆", label: "Copa" },
+            { icon: "⚡", label: "La Máquina" },
+            { icon: "⭐", label: "Novena" },
+            { icon: "🐱", label: "Gato Marín" },
+            { icon: "👷", label: "Cemento" },
+            { icon: "🔥", label: "Huiqui" }
+        ];
+
+        let memoCards = [];
+        let flippedCards = [];
+        let matchedCount = 0;
+        let memoMoves = 0;
+        let lockBoard = false;
+
+        function initMemorama() {
+            const board = document.getElementById('memorama-board');
+            const winEl = document.getElementById('memorama-win');
+            board.innerHTML = '';
+            winEl.classList.add('hidden');
+            flippedCards = [];
+            matchedCount = 0;
+            memoMoves = 0;
+            lockBoard = false;
+            document.getElementById('memo-moves').innerText = '0';
+
+            const doubled = [...memoItems, ...memoItems];
+            memoCards = doubled.sort(() => Math.random() - 0.5);
+
+            memoCards.forEach((item, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = "h-20 sm:h-24 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer relative overflow-hidden transition-all duration-300 hover:border-celeste-500/50 select-none group perspective flex items-center justify-center";
+                cardEl.setAttribute('data-id', index);
+                
+                cardEl.innerHTML = `
+                    <div class="w-full h-full preserve-3d transition-transform duration-500 absolute inset-0 flex items-center justify-center" id="card-inner-${index}">
+                        <!-- Front (Hidden item) -->
+                        <div class="absolute w-full h-full bg-slate-900 flex flex-col items-center justify-center backface-hidden border border-slate-800 rounded-xl">
+                            <span class="text-lg font-bold text-celeste-500">CA</span>
+                            <span class="text-[7px] text-slate-600 font-bold uppercase tracking-wider">Cruz Azul</span>
+                        </div>
+                        <!-- Back (Revealed item) -->
+                        <div class="absolute w-full h-full bg-celeste-950/40 flex flex-col items-center justify-center backface-hidden rotate-y-180 border border-celeste-500/50 rounded-xl">
+                            <span class="text-2xl">${item.icon}</span>
+                            <span class="text-[7px] text-slate-300 font-bold mt-1 uppercase text-center px-1 font-sans">${item.label}</span>
+                        </div>
+                    </div>
+                `;
+
+                cardEl.addEventListener('click', () => handleCardClick(index, item));
+                board.appendChild(cardEl);
+            });
+        }
+
+        function handleCardClick(index, item) {
+            if (lockBoard) return;
+            if (flippedCards.some(fc => fc.index === index)) return;
+
+            const cardInner = document.getElementById(`card-inner-${index}`);
+            cardInner.style.transform = "rotateY(180deg)";
+
+            flippedCards.push({ index, item });
+
+            if (flippedCards.length === 2) {
+                memoMoves++;
+                document.getElementById('memo-moves').innerText = memoMoves;
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            lockBoard = true;
+            const [first, second] = flippedCards;
+
+            if (first.item.label === second.item.label) {
+                matchedCount += 2;
+                flippedCards = [];
+                lockBoard = false;
+
+                if (matchedCount === memoCards.length) {
+                    document.getElementById('memorama-win').classList.remove('hidden');
+                    document.getElementById('memo-win-moves').innerText = memoMoves;
+                }
+            } else {
+                setTimeout(() => {
+                    document.getElementById(`card-inner-${first.index}`).style.transform = "rotateY(0deg)";
+                    document.getElementById(`card-inner-${second.index}`).style.transform = "rotateY(0deg)";
+                    flippedCards = [];
+                    lockBoard = false;
+                }, 800);
+            }
+        }
+
+        // -------------------------------------------------------------
+        // GAME ENGINE: ADIVINA AL JUGADOR
+        // -------------------------------------------------------------
+        let currentAdivinaIndex = 0;
+
+        function initAdivina() {
+            currentAdivinaIndex = Math.floor(Math.random() * adivinaPool.length);
+            showAdivinaQuestion();
+        }
+
+        function showAdivinaQuestion() {
+            const player = adivinaPool[currentAdivinaIndex];
+            
+            document.getElementById('adivina-position-tag').innerText = player.pos;
+            document.getElementById('adivina-clue1').innerText = player.c1;
+            document.getElementById('adivina-clue2').innerText = player.c2;
+
+            const resultMsg = document.getElementById('adivina-result-msg');
+            resultMsg.className = "hidden p-3 rounded-lg text-xs font-bold mb-4";
+            resultMsg.innerText = "";
+
+            const wrongOptions = [
+                "Jesús Orozco Chiquete", "Charly Rodríguez", "Willer Ditta", 
+                "Mateo Levy", "Érik Lira", "Carlos Rodolfo Rotondi", 
+                "Kevin Mier", "José Paradela", "Luka Romero", "Nicolás Ibáñez"
+            ].filter(name => name !== player.name);
+
+            const chosenWrongs = wrongOptions.sort(() => Math.random() - 0.5).slice(0, 3);
+            const choices = [player.name, ...chosenWrongs].sort(() => Math.random() - 0.5);
+
+            const optionsGrid = document.getElementById('adivina-options');
+            optionsGrid.innerHTML = '';
+
+            choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = "bg-slate-900 hover:bg-celeste-800 text-slate-100 font-semibold py-2 px-3 rounded-xl border border-slate-800 hover:border-celeste-500 transition-all text-xs";
+                btn.innerText = choice;
+                btn.onclick = () => submitAdivina(choice, player.name);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function submitAdivina(chosenName, correctName) {
+            const resultMsg = document.getElementById('adivina-result-msg');
+            resultMsg.classList.remove('hidden');
+
+            if (chosenName === correctName) {
+                resultMsg.className = "p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-center text-xs font-bold text-emerald-400 mb-4";
+                resultMsg.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> ¡Correcto! Es ${correctName}. ¡Qué gran ojo tienes!`;
+            } else {
+                resultMsg.className = "p-3 bg-rojoAzul/10 border border-rojoAzul/30 rounded-xl text-center text-xs font-bold text-rojoAzul mb-4";
+                resultMsg.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Incorrecto. La respuesta era **${correctName}**.`;
+            }
+        }
+
+        function nextAdivina() {
+            let nextIdx = Math.floor(Math.random() * adivinaPool.length);
+            while (nextIdx === currentAdivinaIndex) {
+                nextIdx = Math.floor(Math.random() * adivinaPool.length);
+            }
+            currentAdivinaIndex = nextIdx;
+            showAdivinaQuestion();
+        }
+
+        function switchGameMode(mode) {
+            // Adjust styles
+            const tabs = ['trivia', 'memorama', 'adivina'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                btn.className = "px-5 py-2.5 rounded-xl font-bold bg-slate-950 text-slate-300 hover:bg-slate-900 text-xs sm:text-sm transition-all flex items-center gap-1.5";
+            });
+
+            const activeTab = document.getElementById(`tab-${mode}`);
+            activeTab.className = "px-5 py-2.5 rounded-xl font-bold bg-celeste-700 text-white text-xs sm:text-sm transition-all flex items-center gap-1.5 shadow-md shadow-celeste-700/20";
+
+            document.getElementById('game-trivia-panel').classList.add('hidden');
+            document.getElementById('game-memorama-panel').classList.add('hidden');
+            document.getElementById('game-adivina-panel').classList.add('hidden');
+
+            document.getElementById(`game-${mode}-panel`).classList.remove('hidden');
+
+            if (mode === 'memorama') {
+                initMemorama();
+            } else if (mode === 'adivina') {
+                initAdivina();
+            }
+        }
+    </script>
+</body>
+</html>
